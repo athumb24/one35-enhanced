@@ -1,0 +1,55 @@
+name: Publish v0.2.3
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v0.2.3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: one35-release-v0.2.3
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate release files
+        run: |
+          python3 -m unittest -v
+          python3 - <<'PY'
+          import hashlib, json, pathlib, tempfile, zipfile
+          from generate import generate
+          data = json.loads(pathlib.Path('titles.json').read_text())
+          canonical = json.dumps(data, sort_keys=True, separators=(',', ':')).encode()
+          assert hashlib.sha256(canonical).hexdigest() == '753dc7b5026578a05fe24991d26f7c70c423753ea16f906f92eefa5042d2ff2c'
+          patch = pathlib.Path('ONE35_Enhanced_v0.2.3_public_patch.zip')
+          with tempfile.TemporaryDirectory() as tmp:
+              out = pathlib.Path(tmp)/'generated'
+              assert generate(out) == 400
+              expected = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob('*') if p.is_file()}
+              actual = {p.relative_to('configs').as_posix(): p.read_bytes() for p in pathlib.Path('configs').rglob('*') if p.is_file()}
+              assert actual == expected, 'Repository configs differ from generated settings'
+              with zipfile.ZipFile(patch) as z:
+                  assert z.testzip() is None
+                  assert len(z.namelist()) == len(expected)
+                  assert set(z.namelist()) == set(expected)
+                  assert all(z.read(n) == b for n, b in expected.items()), 'ZIP contents differ'
+          pathlib.Path('SHA256SUMS.txt').write_text(hashlib.sha256(patch.read_bytes()).hexdigest()+'  '+patch.name+'\n')
+          print('400 public settings verified against the original allowlisted data.')
+          PY
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v0.2.3 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; leaving it unchanged."
+            exit 0
+          fi
+          gh release create v0.2.3 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ONE35 Enhanced v0.2.3" --notes "Initial public release. Unofficial WonderSwan and WonderSwan Color configuration patch for MagicX ONE35. Includes 200 title settings (171 horizontal, 29 vertical), SELECT rotation fixes, A/X menu confirmation, offline generator and English/Japanese documentation. Tested on representative titles only; one local ROM was damaged and not playable. No ROMs, BIOS, emulator binaries, personal profile data or experimental Dawn modifications included. Back up your settings and follow README before installing." ONE35_Enhanced_v0.2.3_public_patch.zip SHA256SUMS.txt
