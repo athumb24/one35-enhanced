@@ -1,9 +1,13 @@
 # ONE35 Enhanced v0.2.3
 
+> [!CAUTION]
+> **配布一時停止中（2026年12月5日）**
+> v0.2.3ではWS/WSCの縦画面ゲームで十字キーが正しく動作しない場合があり、ゲーム終了後にRetroArchの操作設定が残る問題も確認されています。修正版の実機検証が完了するまで、ダウンロード・導入をお控えください。既に導入済みの場合は、必要に応じて導入前のバックアップから復元してください。
+
 MagicX ONE35向けの非公式WS・WSC設定改善パッチです。[English](README.md)  
 Dawn・RetroArch本体・ROM・BIOSは同梱せず、変更もしません。
 
-[配布用パッチ（ZIP）](ONE35_Enhanced_v0.2.3_public_patch.zip?raw=true) 設定ファイルは [configs/Beetle WonderSwan](configs/Beetle%20WonderSwan) にも収録しています。
+配布リンクは一時停止中です。
 
 ## 対応環境と制約
 
