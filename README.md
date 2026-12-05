@@ -1,12 +1,16 @@
 # ONE35 Enhanced · v0.2.3
 
+> [!CAUTION]
+> **Distribution temporarily suspended (December 5, 2026).**
+> v0.2.3 has known portrait-mode D-pad mapping issues in WonderSwan/WonderSwan Color games and input settings may persist after exiting a game. Please do not download or install this version until a fix has been tested on hardware. If already installed, restore your pre-installation backup as needed.
+
 Unofficial WonderSwan / WonderSwan Color configuration patch for MagicX ONE35. [日本語](README_JP.md)
 
 Fixes incorrect initial orientation, squashed video after SELECT rotation, off-centre video and inconsistent RetroArch menu confirmation buttons. No firmware, launcher, emulator binary, BIOS or game ROM is included or modified.
 
 ## Download
 
-[Download the configuration patch (ZIP)](ONE35_Enhanced_v0.2.3_public_patch.zip?raw=true). Ready-to-copy files are also available in [configs/Beetle WonderSwan](configs/Beetle%20WonderSwan).
+Download links are temporarily suspended.
 
 ## Compatibility and limits
 
