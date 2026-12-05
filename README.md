@@ -1,8 +1,7 @@
-# ONE35 Enhanced · v0.2.3
+# ONE35 Enhanced · v0.2.4
 
-> [!CAUTION]
-> **Distribution temporarily suspended (December 5, 2026).**
-> v0.2.3 has known portrait-mode D-pad mapping issues in WonderSwan/WonderSwan Color games and input settings may persist after exiting a game. Please do not download or install this version until a fix has been tested on hardware. If already installed, restore your pre-installation backup as needed.
+> [!WARNING]
+> **Known limitation:** After leaving a portrait game in Dawn, standalone RetroArch may retain rotated controls or an incorrect confirm button. This update fixes in-game portrait controls, not the session reset issue. Back up before installing.
 
 Unofficial WonderSwan / WonderSwan Color configuration patch for MagicX ONE35. [日本語](README_JP.md)
 
@@ -10,7 +9,7 @@ Fixes incorrect initial orientation, squashed video after SELECT rotation, off-c
 
 ## Download
 
-Download links are temporarily suspended.
+[Latest v0.2.4 release and ZIP files](https://github.com/athumb24/one35-enhanced/releases/tag/v0.2.4). New users: use the full patch. Existing v0.2.3 users: use the 29-OPT incremental patch (back up or merge your existing settings first). Do not install v0.2.3.
 
 ## Compatibility and limits
 
@@ -21,8 +20,12 @@ Developed on ONE35 with Dawn 1.02(5), RetroArch 1.20.0 and Beetle WonderSwan. Re
 | Aspect ratio | Core Provided (22) | 1:1 PAR (21) |
 | Video rotation | 0° | 90° |
 | Display Rotation | Manual | Manual |
-| Rotate Button Mappings | Auto | Auto |
+| Rotate Button Mappings | Auto | Portrait (`enabled`) |
 | Menu confirm on ONE35 | A | X |
+
+## v0.2.4 validation
+
+Representative hardware checks: GunPey (WS), GunPey EX (WSC), SELECT rotation, settings persistence after exit/relaunch and FF horizontal controls. Horizontal Auto remains unchanged. The 29 portrait entries now use Portrait. Not all titles were tested individually.
 
 ## Install safely
 

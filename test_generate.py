@@ -11,6 +11,7 @@ class GeneratorTests(unittest.TestCase):
             for ext, keys in KEYS.items():
                 self.assertEqual(set(v[ext]), keys)
             self.assertEqual(v["opt"]["wswan_rotate_display"], "manual")
+            self.assertEqual(v["opt"]["wswan_rotate_keymap"], "enabled" if v["orientation"] == "vertical" else "auto")
             self.assertEqual(v["cfg"]["video_rotation"], "1" if v["orientation"] == "vertical" else "0")
     def test_generate_all(self):
         with tempfile.TemporaryDirectory() as p:

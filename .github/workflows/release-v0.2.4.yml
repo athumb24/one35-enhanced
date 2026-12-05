@@ -1,0 +1,71 @@
+name: Publish v0.2.4
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v0.2.4.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: one35-release-v0.2.4
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test and build public patches
+        run: |
+          python3 -m unittest -v
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess, tempfile, zipfile
+          from generate import generate
+          old = json.loads(subprocess.check_output(['git','show','add772c90a7c4db6ba01bcc979f17dd429e4b8c6:titles.json']))
+          new = json.loads(pathlib.Path('titles.json').read_text())
+          assert set(old) == set(new) and len(new) == 200
+          vertical = {n for n,v in old.items() if v['orientation']=='vertical'}
+          assert len(vertical) == 29
+          for n,v in old.items():
+              if n in vertical:
+                  assert v['opt']['wswan_rotate_keymap'] == 'auto'
+                  v['opt']['wswan_rotate_keymap'] = 'enabled'
+          assert old == new, 'Unexpected change to title data'
+          changed = set(subprocess.check_output(['git','diff','--name-only','add772c90a7c4db6ba01bcc979f17dd429e4b8c6', 'HEAD','--','configs/']).decode().splitlines())
+          assert changed == {'configs/Beetle WonderSwan/'+n+'.opt' for n in vertical}
+          with tempfile.TemporaryDirectory() as tmp:
+              out=pathlib.Path(tmp)/'generated'
+              assert generate(out)==400
+              expected={p.relative_to(out).as_posix():p.read_bytes() for p in out.rglob('*') if p.is_file()}
+              actual={p.relative_to('configs').as_posix():p.read_bytes() for p in pathlib.Path('configs').rglob('*') if p.is_file()}
+              assert actual==expected
+              assert all(b'wswan_birth' not in b and b'wswan_blood' not in b and b'wswan_sex' not in b for b in expected.values())
+              delta={n:b for n,b in expected.items() if n.endswith('.opt') and pathlib.PurePosixPath(n).stem in vertical}
+              assert len(delta)==29
+              assets={'ONE35_Enhanced_v0.2.4_public_patch.zip':expected,'ONE35_Enhanced_v0.2.4_vertical_OPT_patch.zip':delta}
+              for filename, contents in assets.items():
+                  with zipfile.ZipFile(filename,'w',zipfile.ZIP_DEFLATED) as z:
+                      for n,b in sorted(contents.items()):
+                          z.writestr(n,b)
+                  with zipfile.ZipFile(filename) as z:
+                      assert z.testzip() is None and len(z.namelist())==len(contents)
+                      assert all(z.read(n)==b for n,b in contents.items())
+              pathlib.Path('SHA256SUMS.txt').write_text(''.join(hashlib.sha256(pathlib.Path(n).read_bytes()).hexdigest()+'  '+n+'\n' for n in assets))
+              print('Verified 400 public settings; only 29 portrait OPT files changed.')
+          PY
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh release view v0.2.4 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create v0.2.4 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ONE35 Enhanced v0.2.4 - Portrait Control Fix" --notes "Fixes portrait D-pad mapping for 29 WS/WSC titles. Landscape Auto is unchanged. Full patch: 400 public config files; incremental patch: 29 OPT files only. Representative hardware tests passed. Known limitation: standalone RetroArch may retain controls after leaving a portrait game in Dawn. Back up before installing; not every title was tested. No APK, firmware, ROMs, BIOS or private profile data included." ONE35_Enhanced_v0.2.4_public_patch.zip ONE35_Enhanced_v0.2.4_vertical_OPT_patch.zip SHA256SUMS.txt
+          fi
+          if gh release view v0.2.3 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit v0.2.3 --repo "$GITHUB_REPOSITORY" --notes "SUPERSEDED: Do not install v0.2.3. Portrait D-pad mapping is incorrect for some WS/WSC games. Use v0.2.4 instead: https://github.com/athumb24/one35-enhanced/releases/tag/v0.2.4 . Older release retained for history."
+          fi
